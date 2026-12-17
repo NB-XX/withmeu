@@ -1,3 +1,4 @@
+import { serveVod } from "./vod.mjs";
 // withMeu — Cloudflare Worker
 // API proxy + D1 storage + scheduled sync
 
@@ -557,6 +558,10 @@ async function handleRequest(request, env, ctx) {
       if (provided !== env.ACCESS_PASSWORD) {
         return json({ success: false, error: "password_required", passwordRequired: true }, 401);
       }
+    }
+
+    if (method === "GET" && pathname.startsWith("/api/vod/")) {
+      return serveVod(pathname, env.CORS_ORIGIN || "*");
     }
 
     const auth = getAuth(request);

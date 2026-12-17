@@ -521,6 +521,16 @@ async function handleAPI(req, res) {
     }
   }
 
+  if (req.method === "GET" && pathname.startsWith("/api/vod/")) {
+    const { serveVod } = await import("./vod.mjs");
+    const { Readable } = require("node:stream");
+    const response = await serveVod(pathname, process.env.CORS_ORIGIN || "*");
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    if (response.body) Readable.fromWeb(response.body).on("error", () => res.destroy()).pipe(res);
+    else res.end();
+    return;
+  }
+
   const auth = await getAuth(req);
 
   try {
